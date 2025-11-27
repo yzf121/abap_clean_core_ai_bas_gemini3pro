@@ -1,0 +1,6 @@
+@echo off
+cd /d "%~dp0"
+echo Starting ABAP Clean Core AI Assistant...
+echo Check and auto-release port 3000 if occupied...
+node server.js
+pause

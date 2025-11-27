@@ -1,0 +1,9 @@
+---
+applications:
+  - name: abap-clean-core-ai
+    path: .
+    memory: 256M
+    disk_quota: 512M
+    random-route: true
+    buildpack: nodejs_buildpack
+    command: node server.js

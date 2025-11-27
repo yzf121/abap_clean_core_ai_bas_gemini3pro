@@ -1,0 +1,567 @@
+/*
+ * ABAP Clean Core AI Assistant - 样式文件
+ * 
+ * 此文件定义了完整的 UI 样式和动画效果，包括：
+ * 1. 聊天界面的渐变背景和动态效果
+ * 2. 自定义滚动条样式，优化用户体验
+ * 3. 代码块的语法高亮和交互功能
+ * 4. 响应式动画和过渡效果
+ * 5. 移动端优化的界面样式
+ * 
+ * 技术栈：CSS3 + 动画 + 响应式设计
+ * 作者：SAP Clean Core 开发团队
+ * 版本：1.0.0
+ */
+
+/* 动画定义 - 为聊天消息和界面元素添加流畅的视觉效果 */
+
+/*
+ * 淡入动画
+ * 用于新消息的显示效果，提供自然的视觉体验
+ * 从完全透明（opacity: 0）到完全不透明（opacity: 1），持续 0.5 秒
+ */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px); /* 从下方 10px 位置开始淡入 */
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0); /* 最终位置归零 */
+    }
+}
+
+/*
+ * 打字机效果动画
+ * 用于 AI 思考状态的加载动画，增强用户等待体验
+ * 通过旋转的圆点动画模拟思考过程
+ */
+@keyframes spin {
+    to {
+        transform: rotate(360deg); /* 完整旋转一圈 */
+    }
+}
+
+/*
+ * 消息输入框呼吸灯效果
+ * 用于吸引用户注意，提示可输入状态
+ * 创建柔和的边框颜色变化效果
+ */
+@keyframes breathing {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); /* 紫色光晕 */
+    }
+    50% {
+        box-shadow: 0 0 30px rgba(139, 92, 246, 0.6); /* 更强的光晕效果 */
+    }
+}
+
+/* 全局基础样式设置 */
+
+/* 设置 HTML 和 Body 的基础样式 */
+html, body {
+    height: 100%; /* 确保页面占满全屏高度 */
+    font-family: 'Inter', system-ui, -apple-system, sans-serif; /* 使用现代字体系统 */
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden; /* 防止水平滚动条 */
+}
+
+/* 主应用容器样式 */
+.chat-app {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%); /* 精美的渐变背景 */
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* 渐变背景的动态叠加效果 */
+.chat-app::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g1" cx="50%" cy="50%"><stop offset="0%" stop-color="%23ffffff" stop-opacity="0.02"/><stop offset="100%" stop-color="%23ffffff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="100" fill="url(%23g1)"/></svg>') repeat;
+    pointer-events: none; /* 不影响用户交互 */
+    z-index: 1; /* 确保在背景之上，内容之下 */
+}
+
+/* 顶部导航栏样式 */
+.header {
+    background: rgba(15, 15, 35, 0.95); /* 半透明深色背景 */
+    backdrop-filter: blur(10px); /* 毛玻璃效果 */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1rem 2rem;
+    position: relative;
+    z-index: 10; /* 确保在其他内容之上 */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* 移动端菜单按钮样式 */
+.mobile-menu-btn {
+    display: none; /* 默认隐藏，在移动端显示 */
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.mobile-menu-btn:hover {
+    background: rgba(255, 255, 255, 0.2); /* 悬停时增强背景 */
+}
+
+/* 标题样式 */
+.app-title {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    background: linear-gradient(45deg, #8b5cf6, #3b82f6); /* 渐变文字效果 */
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* 主内容区域样式 */
+.main-content {
+    flex: 1;
+    display: flex;
+    position: relative;
+    z-index: 2;
+}
+
+/* 侧边栏容器 */
+.sidebar {
+    width: 320px;
+    background: rgba(15, 15, 35, 0.95);
+    backdrop-filter: blur(10px);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    transform: translateX(0); /* 默认显示 */
+    transition: transform 0.3s ease; /* 平滑的滑入/滑出动画 */
+    z-index: 15; /* 高层级确保在最上层 */
+    overflow-y: auto; /* 内容超出时显示滚动条 */
+    position: relative;
+}
+
+/*
+ * 侧边栏遮罩层
+ * 用于移动端覆盖主内容，点击可关闭侧边栏
+ */
+.sidebar-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5); /* 半透明黑色遮罩 */
+    backdrop-filter: blur(4px);
+    z-index: 14; /* 在侧边栏之下，主内容之上 */
+    opacity: 1;
+    pointer-events: auto; /* 允许点击事件 */
+    transition: opacity 0.3s ease; /* 平滑的透明度变化 */
+}
+
+/* 聊天区域容器 */
+.chat-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+/*
+ * 自定义滚动条样式
+ * 美化浏览器的默认滚动条，提供更好的视觉体验
+ */
+.chat-container::-webkit-scrollbar,
+.sidebar::-webkit-scrollbar {
+    width: 6px; /* 滚动条宽度 */
+}
+
+.chat-container::-webkit-scrollbar-track,
+.sidebar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05); /* 滚动条轨道背景 */
+    border-radius: 3px; /* 圆角效果 */
+}
+
+.chat-container::-webkit-scrollbar-thumb,
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2); /* 滚动条滑块颜色 */
+    border-radius: 3px;
+    transition: background 0.3s ease; /* 悬停时的颜色过渡 */
+}
+
+.chat-container::-webkit-scrollbar-thumb:hover,
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4); /* 悬停时颜色加深 */
+}
+
+/* 消息列表容器 */
+.messages {
+    flex: 1;
+    overflow-y: auto; /* 垂直滚动 */
+    padding: 2rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    scroll-behavior: smooth; /* 平滑滚动效果 */
+}
+
+/* 消息项基础样式 */
+.message {
+    animation: fadeIn 0.5s ease-out; /* 每条消息使用淡入动画 */
+}
+
+/* 用户输入区域容器 */
+.input-container {
+    background: rgba(15, 15, 35, 0.95);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1.5rem;
+    position: relative;
+    z-index: 5;
+}
+
+/* 输入框容器 */
+.input-wrapper {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+/* 用户输入文本框 */
+.user-input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+    color: white;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: none; /* 禁用手动调整大小，由 JS 控制自动高度 */
+    outline: none;
+    transition: all 0.3s ease;
+    max-height: 150px;
+    overflow-y: auto; /* 内容超出时显示滚动条 */
+    min-height: 3rem; /* 最小高度，保证多行输入的体验 */
+}
+
+.user-input:focus {
+    border-color: rgba(139, 92, 246, 0.6); /* 聚焦时的边框颜色 */
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1); /* 聚焦时的光晕效果 */
+    background: rgba(255, 255, 255, 0.15); /* 聚焦时的背景变化 */
+}
+
+.user-input::placeholder {
+    color: rgba(255, 255, 255, 0.5); /* 占位符颜色 */
+}
+
+/* 发送按钮样式 */
+.send-btn {
+    background: linear-gradient(135deg, #8b5cf6, #3b82f6); /* 渐变背景 */
+    border: none;
+    border-radius: 12px;
+    color: white;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3rem;
+    height: 3rem;
+    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3); /* 阴影效果 */
+}
+
+.send-btn:hover {
+    transform: translateY(-2px); /* 悬停时轻微上移 */
+    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4); /* 增强阴影 */
+    background: linear-gradient(135deg, #7c3aed, #2563eb); /* 悬停时的渐变变化 */
+}
+
+.send-btn:active {
+    transform: translateY(0); /* 点击时恢复位置 */
+}
+
+/* 代码块相关样式 */
+
+/*
+ * 代码块头部区域
+ * 包含语言标识和复制按钮
+ */
+.code-header {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0.5rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 8px 8px 0 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* 复制按钮样式 */
+.copy-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.copy-btn:hover {
+    background: rgba(255, 255, 255, 0.2); /* 悬停时背景加深 */
+    color: white; /* 悬停时文字变白 */
+}
+
+/* 代码块容器 */
+pre {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 0 0 8px 8px;
+    overflow-x: auto;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: none;
+}
+
+pre code {
+    color: #e2e8f0; /* 代码文字颜色 */
+    font-family: 'Fira Code', 'Monaco', 'Cascadia Code', monospace; /* 代码专用字体 */
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+/*
+ * 语法高亮样式覆盖
+ * 覆盖 highlight.js 的默认样式，确保与整体设计一致
+ */
+.hljs {
+    background: transparent !important;
+    color: inherit !important;
+    padding: 0 !important;
+}
+
+.hljs-keyword {
+    color: #c084fc !important;
+}
+
+.hljs-string {
+    color: #34d399 !important;
+}
+
+.hljs-comment {
+    color: #6b7280 !important;
+    font-style: italic !important;
+}
+
+.hljs-function {
+    color: #60a5fa !important;
+}
+
+.hljs-number {
+    color: #fbbf24 !important;
+}
+
+.hljs-title {
+    color: #f472b6 !important;
+}
+
+/* 工具提示样式 */
+.tooltip {
+    position: relative;
+}
+
+.tooltip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1000;
+}
+
+.tooltip:hover::after {
+    opacity: 1;
+}
+
+/* 加载状态样式 */
+.loading-spinner {
+    animation: spin 1s linear infinite; /* 应用旋转动画 */
+}
+
+/* 响应式设计 - 移动端优化 */
+@media (max-width: 768px) {
+    /* 移动端隐藏侧边栏 */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%); /* 默认隐藏在左侧 */
+        z-index: 20; /* 确保在最顶层 */
+    }
+    
+    /* 移动端显示菜单按钮 */
+    .mobile-menu-btn {
+        display: block;
+    }
+    
+    /* 主内容区域占满全宽 */
+    .main-content {
+        width: 100%;
+    }
+    
+    /* 消息容器的内边距调整 */
+    .messages {
+        padding: 1rem 0.5rem;
+    }
+    
+    /* 输入容器内边距调整 */
+    .input-container {
+        padding: 1rem;
+    }
+    
+    /* 输入框容器的内边距调整 */
+    .input-wrapper {
+        gap: 0.5rem;
+    }
+    
+    /* 输入框的内边距调整 */
+    .user-input {
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+    }
+}
+
+/* 超小屏幕设备的额外优化 */
+@media (max-width: 480px) {
+    .header {
+        padding: 0.75rem 1rem;
+    }
+    
+    .app-title {
+        font-size: 1.25rem;
+    }
+    
+    .messages {
+        padding: 0.75rem 0.25rem;
+    }
+    
+    .input-container {
+        padding: 0.75rem;
+    }
+}
+
+/* 动画类的定义 */
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+
+.animate-breathing {
+    animation: breathing 2s ease-in-out infinite;
+}
+
+/* 过渡效果类 */
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+.transition-opacity {
+    transition: opacity 0.3s ease;
+}
+
+.transition-transform {
+    transition: transform 0.3s ease;
+}
+
+/* 隐藏/显示相关的类 */
+.pointer-events-none {
+    pointer-events: none;
+}
+
+.pointer-events-auto {
+    pointer-events: auto;
+}
+
+.opacity-0 {
+    opacity: 0;
+}
+
+.opacity-50 {
+    opacity: 0.5;
+}
+
+.opacity-100 {
+    opacity: 1;
+}
+
+/* 变换相关的类 */
+.transform {
+    transform: translateX(0);
+}
+
+.-translate-x-full {
+    transform: translateX(-100%);
+}
+
+/* 层级管理 */
+.z-10 { z-index: 10; }
+.z-15 { z-index: 15; }
+.z-20 { z-index: 20; }
+.z-50 { z-index: 50; }
+
+/* 滚动相关 */
+.overflow-hidden {
+    overflow: hidden;
+}
+
+.overflow-x-auto {
+    overflow-x: auto;
+}
+
+.overflow-y-auto {
+    overflow-y: auto;
+}
+
+/* 毛玻璃效果 */
+.backdrop-blur-sm {
+    backdrop-filter: blur(4px);
+}
+
+.backdrop-blur {
+    backdrop-filter: blur(8px);
+}
+
+.backdrop-blur-lg {
+    backdrop-filter: blur(16px);
+}
